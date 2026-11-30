@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from "react";
+import QuotesList from "./components/QuotesList";
+import AiQuoteAssistant from "./components/AiQuoteAssistant";
 
 type Client = {
   id: string;
@@ -269,6 +271,8 @@ const handleArchiveClient = async (clientId: string) => {
               {savingClient ? "Enregistrement..." : "Ajouter le client"}
             </button>
           </form>
+          <QuotesList token={token} />
+          <AiQuoteAssistant token={token} />
         </section>
       ) : (
         <form onSubmit={handleLogin}>

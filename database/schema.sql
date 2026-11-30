@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict py689cGadsvF6oETCgS9lPFaYHMSsFRimfkzdN1JcVhDzmEImH4dgy3wt2xvYtw
+\restrict AEEJujvvL5IVe1tgTk41Rh7D7SmrXI5CaWVU2CamryXay9dxIF1PELEzIFGFzny
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -45,6 +45,66 @@ CREATE TABLE public.clients (
 
 ALTER TABLE public.clients ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
     SEQUENCE NAME public.clients_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: quote_items; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.quote_items (
+    id bigint NOT NULL,
+    quote_id bigint NOT NULL,
+    service_id bigint NOT NULL,
+    service_name text NOT NULL,
+    quantity integer NOT NULL,
+    unit_price numeric(12,2) NOT NULL,
+    CONSTRAINT quote_items_quantity_check CHECK ((quantity > 0)),
+    CONSTRAINT quote_items_unit_price_check CHECK ((unit_price >= (0)::numeric))
+);
+
+
+--
+-- Name: quote_items_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.quote_items ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.quote_items_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: quotes; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.quotes (
+    id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    client_id bigint NOT NULL,
+    status text DEFAULT 'draft'::text NOT NULL,
+    total_price numeric(12,2) DEFAULT 0 NOT NULL,
+    created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT quotes_status_check CHECK ((status = ANY (ARRAY['draft'::text, 'sent'::text, 'accepted'::text, 'rejected'::text]))),
+    CONSTRAINT quotes_total_price_check CHECK ((total_price >= (0)::numeric))
+);
+
+
+--
+-- Name: quotes_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.quotes ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.quotes_id_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -119,6 +179,22 @@ ALTER TABLE ONLY public.clients
 
 
 --
+-- Name: quote_items quote_items_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.quote_items
+    ADD CONSTRAINT quote_items_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: quotes quotes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.quotes
+    ADD CONSTRAINT quotes_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: services services_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -151,6 +227,38 @@ ALTER TABLE ONLY public.clients
 
 
 --
+-- Name: quote_items quote_items_quote_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.quote_items
+    ADD CONSTRAINT quote_items_quote_id_fkey FOREIGN KEY (quote_id) REFERENCES public.quotes(id);
+
+
+--
+-- Name: quote_items quote_items_service_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.quote_items
+    ADD CONSTRAINT quote_items_service_id_fkey FOREIGN KEY (service_id) REFERENCES public.services(id);
+
+
+--
+-- Name: quotes quotes_client_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.quotes
+    ADD CONSTRAINT quotes_client_id_fkey FOREIGN KEY (client_id) REFERENCES public.clients(id);
+
+
+--
+-- Name: quotes quotes_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.quotes
+    ADD CONSTRAINT quotes_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id);
+
+
+--
 -- Name: services services_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -162,5 +270,5 @@ ALTER TABLE ONLY public.services
 -- PostgreSQL database dump complete
 --
 
-\unrestrict py689cGadsvF6oETCgS9lPFaYHMSsFRimfkzdN1JcVhDzmEImH4dgy3wt2xvYtw
+\unrestrict AEEJujvvL5IVe1tgTk41Rh7D7SmrXI5CaWVU2CamryXay9dxIF1PELEzIFGFzny
 

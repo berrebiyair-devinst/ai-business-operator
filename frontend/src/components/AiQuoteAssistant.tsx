@@ -1,6 +1,7 @@
 
 import { useRef, useState } from "react";
 import type { FormEvent } from "react";
+import "./AiQuoteAssistant.css";
 
 type QuoteDraft = {
   clientId: string;

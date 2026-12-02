@@ -1,0 +1,165 @@
+
+.quotes-section {
+  width: 100%;
+  color: #111827;
+}
+
+.quotes-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.quotes-header h2 {
+  margin: 0 0 7px;
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+.quotes-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.quotes-refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 13px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 550;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.quotes-refresh:hover:not(:disabled) {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.quotes-table-container {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 9px;
+}
+
+.quotes-table {
+  width: 100%;
+  min-width: 650px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.quotes-table thead {
+  background: #fafbfc;
+}
+
+.quotes-table th {
+  padding: 14px 18px;
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.065em;
+}
+
+.quotes-table td {
+  padding: 17px 18px;
+  border-top: 1px solid #edf0f3;
+  font-size: 13px;
+}
+
+.quotes-table tbody tr:hover {
+  background: #fbfcfe;
+}
+
+.quotes-id {
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.quotes-client {
+  color: #111827;
+  font-weight: 550;
+}
+
+.quotes-date {
+  color: #64748b;
+}
+
+.quotes-amount {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.quotes-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 550;
+}
+
+.status-draft {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.status-sent {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.status-accepted {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.status-rejected {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.quotes-message,
+.quotes-error {
+  padding: 16px;
+  font-size: 13px;
+}
+
+.quotes-error {
+  color: #b91c1c;
+}
+
+.quotes-empty {
+  padding: 65px 20px;
+  text-align: center;
+  color: #64748b;
+}
+
+.quotes-empty h3 {
+  color: #111827;
+  font-size: 15px;
+  margin: 14px 0 8px;
+}
+
+.quotes-empty p {
+  font-size: 13px;
+  margin: 0;
+}
+
+@media (max-width: 700px) {
+  .quotes-header {
+    flex-direction: column;
+  }
+}

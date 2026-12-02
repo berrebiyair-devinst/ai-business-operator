@@ -1,0 +1,254 @@
+
+.bo-app {
+  --bo-text: #111827;
+  --bo-muted: #64748b;
+  --bo-border: #e5e7eb;
+  --bo-accent: #1d4ed8;
+
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  background: #ffffff;
+  color: var(--bo-text);
+  font-family: Inter, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+  text-align: left;
+}
+
+.bo-app *,
+.bo-app *::before,
+.bo-app *::after {
+  box-sizing: border-box;
+}
+
+.bo-sidebar {
+  width: 250px;
+  min-width: 250px;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  background: #f9fafb;
+  border-right: 1px solid var(--bo-border);
+  padding: 28px 15px 18px;
+}
+
+.bo-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 10px 36px;
+}
+
+.bo-brand-mark {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: #172033;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.bo-brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.bo-brand-text strong {
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.bo-brand-text span {
+  font-size: 11px;
+  color: var(--bo-muted);
+}
+
+.bo-nav-label {
+  padding: 0 13px;
+  margin-bottom: 12px;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  color: #94a3b8;
+}
+
+.bo-navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bo-nav-link,
+.bo-logout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 13px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #475569;
+  text-align: left;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 150ms, color 150ms;
+}
+
+.bo-nav-link:hover,
+.bo-logout:hover {
+  background: #edf0f5;
+  color: #111827;
+}
+
+.bo-nav-link.is-active {
+  background: #eaf0fb;
+  color: var(--bo-accent);
+  font-weight: 650;
+}
+
+.bo-sidebar-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--bo-border);
+  padding-top: 16px;
+}
+
+.bo-workspace {
+  flex: 1;
+  min-width: 0;
+}
+
+.bo-topbar {
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 36px;
+  border-bottom: 1px solid var(--bo-border);
+  background: #ffffff;
+}
+
+.bo-topbar-left,
+.bo-profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.bo-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.bo-breadcrumb strong {
+  color: #334155;
+  font-weight: 550;
+}
+
+.bo-breadcrumb-separator {
+  color: #cbd5e1;
+}
+
+.bo-profile span {
+  font-size: 12px;
+  font-weight: 500;
+  color: #475569;
+}
+
+.bo-avatar {
+  width: 33px;
+  height: 33px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #e9edf3;
+  color: #344256;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.bo-content {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 38px 44px 70px;
+}
+
+.bo-page-heading {
+  margin-bottom: 30px;
+}
+
+.bo-page-heading h1 {
+  margin: 0;
+  color: #111827;
+  font-size: 26px;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+
+.bo-menu-toggle,
+.bo-close-menu {
+  display: none;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.bo-backdrop {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .bo-sidebar {
+    position: fixed;
+    z-index: 20;
+    left: 0;
+    transform: translateX(-100%);
+    transition: transform 180ms ease;
+  }
+
+  .bo-sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  .bo-backdrop {
+    display: block;
+    position: fixed;
+    z-index: 19;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.35);
+    border: 0;
+  }
+
+  .bo-menu-toggle,
+  .bo-close-menu {
+    display: grid;
+    place-items: center;
+    color: #334155;
+  }
+
+  .bo-close-menu {
+    margin-left: auto;
+  }
+
+  .bo-topbar {
+    padding: 0 22px;
+  }
+
+  .bo-content {
+    padding: 28px 22px;
+  }
+}

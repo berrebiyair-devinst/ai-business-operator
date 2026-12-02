@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 
 type QuoteDraft = {
@@ -33,23 +33,29 @@ export default function AiQuoteAssistant({ token }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-const [confirming, setConfirming] = useState(false);
+  const [confirming, setConfirming] = useState(false);
 
-const [confirmedQuote, setConfirmedQuote] = useState<{
-  id: string;
-  totalPrice: string;
-} | null>(null);
+  const [confirmedQuote, setConfirmedQuote] = useState<{
+    id: string;
+    totalPrice: string;
+  } | null>(null);
 
+  // Conserver la même clé lors des nouvelles tentatives
+  const confirmationKeyRef = useRef<string | null>(null);
 
+  // 1. Préparer un devis avec Gemini
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!message.trim() || loading) return;
+    if (!message.trim() || loading || confirming) return;
 
     setLoading(true);
     setError("");
     setResult(null);
     setConfirmedQuote(null);
+
+    // Nouvelle préparation = nouvelle opération
+    confirmationKeyRef.current = null;
 
     try {
       const response = await fetch("/api/ai/prepare-quote", {
@@ -85,62 +91,88 @@ const [confirmedQuote, setConfirmedQuote] = useState<{
     }
   }
 
-async function handleConfirmQuote() {
-  const draft = result?.preparation.draft;
+  // 2. Confirmer et enregistrer le devis
+  async function handleConfirmQuote() {
+    const draft = result?.preparation.draft;
 
-  if (
-    !draft ||
-    result?.preparation.status !== "ready" ||
-    confirming ||
-    confirmedQuote
-  ) {
-    return;
-  }
-
-  setConfirming(true);
-  setError("");
-
-  try {
-    const response = await fetch("/api/quotes", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        clientId: draft.clientId,
-        items: [
-          {
-            serviceId: draft.serviceId,
-            quantity: draft.quantity,
-          },
-        ],
-      }),
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(
-        data.message || "Impossible d'enregistrer le devis."
-      );
+    if (
+      !draft ||
+      result?.preparation.status !== "ready" ||
+      confirming ||
+      confirmedQuote
+    ) {
+      return;
     }
 
-    setConfirmedQuote({
-      id: data.quote.id,
-      totalPrice: data.quote.total_price,
-    });
+    setConfirming(true);
+    setError("");
 
-  } catch (err) {
-    setError(
-      err instanceof Error
-        ? err.message
-        : "Une erreur est survenue."
-    );
-  } finally {
-    setConfirming(false);
+    // Générer la clé une seule fois
+    if (!confirmationKeyRef.current) {
+      confirmationKeyRef.current = crypto.randomUUID();
+    }
+
+    const idempotencyKey = confirmationKeyRef.current;
+
+    try {
+      const response = await fetch("/api/quotes", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          clientId: draft.clientId,
+
+          // Protège contre les confirmations répétées
+          idempotencyKey,
+
+          items: [
+            {
+              serviceId: draft.serviceId,
+              quantity: draft.quantity,
+
+              // Prix accepté par l'utilisateur
+              expectedUnitPrice: draft.unitPrice,
+            },
+          ],
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        if (response.status === 401) {
+          throw new Error("Session expirée. Reconnecte-toi.");
+        }
+
+        if (response.status === 409) {
+          throw new Error(
+            data.message ||
+            "Conflit détecté. Prépare un nouveau devis."
+          );
+        }
+
+        throw new Error(
+          data.message || "Impossible d'enregistrer le devis."
+        );
+      }
+
+      setConfirmedQuote({
+        id: data.quote.id,
+        totalPrice: data.quote.total_price,
+      });
+
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Une erreur est survenue."
+      );
+    } finally {
+      setConfirming(false);
+    }
   }
-}
 
   const draft =
     result?.preparation.status === "ready"
@@ -166,9 +198,11 @@ async function handleConfirmQuote() {
         <div>
           <button
             type="submit"
-            disabled={loading || !message.trim()}
+            disabled={loading || confirming || !message.trim()}
           >
-            {loading ? "Gemini réfléchit..." : "Préparer le devis"}
+            {loading
+              ? "Gemini réfléchit..."
+              : "Préparer le devis"}
           </button>
         </div>
       </form>
@@ -179,13 +213,17 @@ async function handleConfirmQuote() {
         <div>
           <h3>Devis préparé</h3>
 
-          <p><strong>Client :</strong> {draft.clientName}</p>
+          <p>
+            <strong>Client :</strong> {draft.clientName}
+          </p>
 
           <p>
             <strong>Prestation :</strong> {draft.serviceName}
           </p>
 
-          <p><strong>Quantité :</strong> {draft.quantity}</p>
+          <p>
+            <strong>Quantité :</strong> {draft.quantity}
+          </p>
 
           <p>
             <strong>Prix unitaire :</strong>{" "}
@@ -194,33 +232,29 @@ async function handleConfirmQuote() {
 
           <h3>Total : {draft.totalPrice} ₪</h3>
 
-          <p>
+          {confirmedQuote ? (
+            <p role="status">
+              ✅ Devis #{confirmedQuote.id} enregistré !
+              <br />
+              Total enregistré : {confirmedQuote.totalPrice} ₪
+            </p>
+          ) : (
+            <>
+              <p>
+                Brouillon uniquement — ce devis n'est pas enregistré.
+              </p>
 
-{confirmedQuote ? (
-  <p role="status">
-    ✅ Devis #{confirmedQuote.id} enregistré !
-    <br />
-    Total enregistré : {confirmedQuote.totalPrice} ₪
-  </p>
-) : (
-  <>
-    <p>
-      Brouillon uniquement — ce devis n'est pas enregistré.
-    </p>
-
-    <button
-      type="button"
-      onClick={handleConfirmQuote}
-      disabled={confirming}
-    >
-      {confirming
-        ? "Enregistrement..."
-        : "Confirmer et enregistrer le devis"}
-    </button>
-  </>
-)}
-
-          </p>
+              <button
+                type="button"
+                onClick={handleConfirmQuote}
+                disabled={confirming}
+              >
+                {confirming
+                  ? "Enregistrement..."
+                  : "Confirmer et enregistrer le devis"}
+              </button>
+            </>
+          )}
         </div>
       )}
 

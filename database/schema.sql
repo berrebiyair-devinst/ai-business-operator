@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict AEEJujvvL5IVe1tgTk41Rh7D7SmrXI5CaWVU2CamryXay9dxIF1PELEzIFGFzny
+\restrict E8BmbETI2tk3S9JvvJEC4aakzpXRcR51aNiiPCzym0ItZXQtWBP3Hx3X0sD8LVi
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -94,6 +94,8 @@ CREATE TABLE public.quotes (
     status text DEFAULT 'draft'::text NOT NULL,
     total_price numeric(12,2) DEFAULT 0 NOT NULL,
     created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    idempotency_key uuid,
+    request_fingerprint text,
     CONSTRAINT quotes_status_check CHECK ((status = ANY (ARRAY['draft'::text, 'sent'::text, 'accepted'::text, 'rejected'::text]))),
     CONSTRAINT quotes_total_price_check CHECK ((total_price >= (0)::numeric))
 );
@@ -219,6 +221,13 @@ ALTER TABLE ONLY public.users
 
 
 --
+-- Name: quotes_user_idempotency_key_unique; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX quotes_user_idempotency_key_unique ON public.quotes USING btree (user_id, idempotency_key) WHERE (idempotency_key IS NOT NULL);
+
+
+--
 -- Name: clients clients_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -270,5 +279,5 @@ ALTER TABLE ONLY public.services
 -- PostgreSQL database dump complete
 --
 
-\unrestrict AEEJujvvL5IVe1tgTk41Rh7D7SmrXI5CaWVU2CamryXay9dxIF1PELEzIFGFzny
+\unrestrict E8BmbETI2tk3S9JvvJEC4aakzpXRcR51aNiiPCzym0ItZXQtWBP3Hx3X0sD8LVi
 

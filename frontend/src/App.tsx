@@ -24,6 +24,7 @@ type Service = {
 
 type AuthResponse = {
   token?: string;
+  message?: string;
   user?: {
     id: string;
     name: string;
@@ -33,13 +34,15 @@ type AuthResponse = {
 function App() {
   // Authentication
   const [token, setToken] = useState<string | null>(null);
+  const [authMode, setAuthMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [registerName, setRegisterName] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [loginLoading, setLoginLoading] = useState(false);
 
   // Navigation
-  const [activePage, setActivePage] =
-    useState<AppPage>("overview");
+  const [activePage, setActivePage] = useState<AppPage>("overview");
 
   // Business data
   const [clients, setClients] = useState<Client[]>([]);
@@ -67,17 +70,16 @@ function App() {
           Authorization: `Bearer ${token}`,
         };
 
-        const [clientsResponse, servicesResponse] =
-          await Promise.all([
-            fetch("/api/clients", {
-              headers,
-              signal: controller.signal,
-            }),
-            fetch("/api/services", {
-              headers,
-              signal: controller.signal,
-            }),
-          ]);
+        const [clientsResponse, servicesResponse] = await Promise.all([
+          fetch("/api/clients", {
+            headers,
+            signal: controller.signal,
+          }),
+          fetch("/api/services", {
+            headers,
+            signal: controller.signal,
+          }),
+        ]);
 
         if (!clientsResponse.ok || !servicesResponse.ok) {
           throw new Error("Unable to load business data");
@@ -88,15 +90,11 @@ function App() {
 
         if (!controller.signal.aborted) {
           setClients(
-            Array.isArray(clientsData.clients)
-              ? clientsData.clients
-              : []
+            Array.isArray(clientsData.clients) ? clientsData.clients : []
           );
 
           setServices(
-            Array.isArray(servicesData.services)
-              ? servicesData.services
-              : []
+            Array.isArray(servicesData.services) ? servicesData.services : []
           );
         }
       } catch {
@@ -119,6 +117,8 @@ function App() {
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
+    if (loginLoading) return;
+
     setLoginLoading(true);
     setMessage("");
 
@@ -129,7 +129,7 @@ function App() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          email,
+          email: email.trim(),
           password,
         }),
       });
@@ -137,7 +137,7 @@ function App() {
       const data: AuthResponse = await response.json();
 
       if (!response.ok || !data.token) {
-        throw new Error("Invalid email or password.");
+        throw new Error(data.message || "Invalid email or password.");
       }
 
       setToken(data.token);
@@ -146,13 +146,90 @@ function App() {
       setMessage("");
     } catch (error) {
       setMessage(
-        error instanceof Error
-          ? error.message
-          : "Login failed."
+        error instanceof Error ? error.message : "Login failed."
       );
     } finally {
       setLoginLoading(false);
     }
+  }
+
+  // Register a new business user
+  async function handleRegister(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (loginLoading) return;
+
+    setMessage("");
+
+    if (!registerName.trim()) {
+      setMessage("Please enter your full name.");
+      return;
+    }
+
+    if (password.length < 8) {
+      setMessage("Password must contain at least 8 characters.");
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setMessage("Passwords do not match.");
+      return;
+    }
+
+    setLoginLoading(true);
+
+    try {
+      const response = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: registerName.trim(),
+          email: email.trim(),
+          password,
+        }),
+      });
+
+      const data: AuthResponse = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || "Unable to create account."
+        );
+      }
+
+      // Account created.
+      // Switch to sign-in with email already filled.
+      setAuthMode("login");
+      setRegisterName("");
+      setPassword("");
+      setConfirmPassword("");
+      setMessage(
+        "Account created successfully! Sign in to continue."
+      );
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Registration failed."
+      );
+    } finally {
+      setLoginLoading(false);
+    }
+  }
+
+  // Switch between login and registration
+  function switchAuthMode() {
+    if (loginLoading) return;
+
+    setAuthMode((current) =>
+      current === "login" ? "register" : "login"
+    );
+
+    setPassword("");
+    setConfirmPassword("");
+    setMessage("");
   }
 
   // Logout
@@ -163,6 +240,7 @@ function App() {
     setPassword("");
     setMessage("");
     setActivePage("overview");
+    setAuthMode("login");
   }
 
   // Create client
@@ -202,10 +280,7 @@ function App() {
         throw new Error("Missing client data.");
       }
 
-      setClients((previous) => [
-        ...previous,
-        data.client,
-      ]);
+      setClients((previous) => [...previous, data.client]);
 
       setClientName("");
       setClientEmail("");
@@ -227,22 +302,17 @@ function App() {
   async function handleArchiveClient(clientId: string) {
     if (!token) return;
 
-    const confirmed = window.confirm(
-      "Archive this client?"
-    );
+    const confirmed = window.confirm("Archive this client?");
 
     if (!confirmed) return;
 
     try {
-      const response = await fetch(
-        `/api/clients/${clientId}`,
-        {
-          method: "DELETE",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await fetch(`/api/clients/${clientId}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
       if (!response.ok) {
         throw new Error("Unable to archive client.");
@@ -268,23 +338,53 @@ function App() {
       currency: "ILS",
     }).format(Number(value));
 
-  // Login page
+  // LOGIN / REGISTER PAGE
   if (!token) {
     return (
       <div className="bo-auth-page">
         <form
           className="bo-auth-card"
-          onSubmit={handleLogin}
+          onSubmit={
+            authMode === "register" ? handleRegister : handleLogin
+          }
         >
           <div className="bo-auth-brand">
             <span className="bo-auth-mark">AB</span>
             <strong>Business Operator</strong>
           </div>
 
-          <h1>Welcome back</h1>
-          <p>Sign in to your workspace.</p>
+          <h1>
+            {authMode === "register"
+              ? "Create your account"
+              : "Welcome back"}
+          </h1>
 
-          <label htmlFor="email">Email</label>
+          <p>
+            {authMode === "register"
+              ? "Start managing your business in one place."
+              : "Sign in to your workspace."}
+          </p>
+
+          {authMode === "register" && (
+            <>
+              <label htmlFor="register-name">Full name</label>
+              <input
+                id="register-name"
+                type="text"
+                value={registerName}
+                onChange={(event) =>
+                  setRegisterName(event.target.value)
+                }
+                placeholder="Your full name"
+                autoComplete="name"
+                maxLength={120}
+                disabled={loginLoading}
+                required
+              />
+            </>
+          )}
+
+          <label htmlFor="email">Email address</label>
           <input
             id="email"
             type="email"
@@ -292,7 +392,9 @@ function App() {
             onChange={(event) =>
               setEmail(event.target.value)
             }
+            placeholder="you@company.com"
             autoComplete="email"
+            disabled={loginLoading}
             required
           />
 
@@ -304,21 +406,102 @@ function App() {
             onChange={(event) =>
               setPassword(event.target.value)
             }
-            autoComplete="current-password"
+            placeholder="Enter your password"
+            autoComplete={
+              authMode === "register"
+                ? "new-password"
+                : "current-password"
+            }
+            minLength={authMode === "register" ? 8 : undefined}
+            disabled={loginLoading}
             required
           />
 
+          {authMode === "register" && (
+            <>
+              <label htmlFor="confirm-password">
+                Confirm password
+              </label>
+              <input
+                id="confirm-password"
+                type="password"
+                value={confirmPassword}
+                onChange={(event) =>
+                  setConfirmPassword(event.target.value)
+                }
+                placeholder="Confirm your password"
+                autoComplete="new-password"
+                minLength={8}
+                disabled={loginLoading}
+                required
+              />
+            </>
+          )}
+
           <button type="submit" disabled={loginLoading}>
-            {loginLoading ? "Signing in..." : "Sign in"}
+            {loginLoading
+              ? "Please wait..."
+              : authMode === "register"
+                ? "Create account"
+                : "Sign in"}
           </button>
 
-          {message && <p role="alert">{message}</p>}
+          {message && (
+            <p role="status" style={{ marginTop: 12 }}>
+              {message}
+            </p>
+          )}
+
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              flexWrap: "wrap",
+              gap: 6,
+              marginTop: 22,
+              fontSize: 13,
+              color: "#64748b",
+            }}
+          >
+            <span>
+              {authMode === "register"
+                ? "Already have an account?"
+                : "Don't have an account?"}
+            </span>
+
+            <button
+              type="button"
+              onClick={switchAuthMode}
+              disabled={loginLoading}
+              style={{
+                display: "inline",
+                width: "auto",
+                minHeight: "auto",
+                margin: 0,
+                padding: 0,
+                border: "none",
+                borderRadius: 0,
+                boxShadow: "none",
+                background: "transparent",
+                color: "#2563eb",
+                fontSize: 13,
+                fontWeight: 600,
+                cursor: "pointer",
+                textDecoration: "underline",
+              }}
+            >
+              {authMode === "register"
+                ? "Sign in"
+                : "Create account"}
+            </button>
+          </div>
         </form>
       </div>
     );
   }
 
-  // Main application
+  // MAIN APPLICATION
   return (
     <AppShell
       activePage={activePage}

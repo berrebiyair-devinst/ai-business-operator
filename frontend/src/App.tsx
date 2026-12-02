@@ -166,8 +166,8 @@ function App() {
       return;
     }
 
-    if (password.length < 8) {
-      setMessage("Password must contain at least 8 characters.");
+    if (password.length < 12) {
+      setMessage("Password must contain at least 12 characters.");
       return;
     }
 
@@ -412,7 +412,7 @@ function App() {
                 ? "new-password"
                 : "current-password"
             }
-            minLength={authMode === "register" ? 8 : undefined}
+            minLength={authMode === "register" ? 12 : undefined}
             disabled={loginLoading}
             required
           />
@@ -431,7 +431,7 @@ function App() {
                 }
                 placeholder="Confirm your password"
                 autoComplete="new-password"
-                minLength={8}
+                minLength={12}
                 disabled={loginLoading}
                 required
               />

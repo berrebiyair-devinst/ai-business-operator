@@ -7,6 +7,7 @@ import type { AppPage } from "./layout/AppShell";
 
 import QuotesList from "./components/QuotesList";
 import AiQuoteAssistant from "./components/AiQuoteAssistant";
+import ServicesManager from "./components/ServicesManager";
 
 type Client = {
   id: string;
@@ -650,6 +651,12 @@ function App() {
       {/* SERVICES */}
       {activePage === "services" && (
         <section className="bo-panel">
+          <ServicesManager
+            token={token}
+            onCreated={(service) =>
+              setServices((previous) => [service, ...previous])
+            }
+          />
           <h2>Service catalog</h2>
 
           {loadingData ? (

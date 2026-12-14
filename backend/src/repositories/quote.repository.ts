@@ -245,6 +245,7 @@ export const findQuotesByUserId = async (userId: string) => {
      JOIN clients c ON c.id = q.client_id
      WHERE q.user_id = $1
        AND c.user_id = $1
+     AND q.deleted_at IS NULL
      ORDER BY q.created_at DESC, q.id DESC
      LIMIT 50`,
     [userId]

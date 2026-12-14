@@ -34,7 +34,13 @@ type AuthResponse = {
 
 function App() {
   // Authentication
-  const [token, setToken] = useState<string | null>(null);
+  const [token, setToken] = useState<string | null>(() => {
+    try {
+      return sessionStorage.getItem("abo_session_token");
+    } catch {
+      return null;
+    }
+  });
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -81,6 +87,15 @@ function App() {
             signal: controller.signal,
           }),
         ]);
+
+        if (clientsResponse.status === 401 ||
+            servicesResponse.status === 401) {
+          if (!controller.signal.aborted) {
+            sessionStorage.removeItem("abo_session_token");
+            setToken(null);
+          }
+          return;
+        }
 
         if (!clientsResponse.ok || !servicesResponse.ok) {
           throw new Error("Unable to load business data");
@@ -141,6 +156,7 @@ function App() {
         throw new Error(data.message || "Invalid email or password.");
       }
 
+      sessionStorage.setItem("abo_session_token", data.token);
       setToken(data.token);
       setPassword("");
       setActivePage("overview");
@@ -235,6 +251,7 @@ function App() {
 
   // Logout
   function handleLogout() {
+    sessionStorage.removeItem("abo_session_token");
     setToken(null);
     setClients([]);
     setServices([]);

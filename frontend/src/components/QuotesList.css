@@ -163,3 +163,38 @@
     flex-direction: column;
   }
 }
+/* Quote management actions */
+.qm-notice { font-size: 13px; color: #065f46; padding: 12px 0; }
+.qm-actions-head { text-align: right; }
+.quotes-table td.qm-actions { white-space: nowrap; text-align: right; }
+.qm-action { display: inline-flex; gap: 5px; align-items: center; justify-content: center; margin: 2px;
+  border: 1px solid #e2e8f0; color: #334155; background: #fff;
+  border-radius: 6px; font-size: 11px; font-weight: 550; padding: 7px 9px; cursor: pointer; }
+.qm-action:hover:not(:disabled) { background: #f8fafc; }
+.qm-action:disabled { opacity: .5; cursor: not-allowed; }
+.qm-danger { color: #b91c1c; }
+.status-cancelled { background: #f1f5f9; color: #475569; }
+.qm-editor-backdrop { position: fixed; z-index: 1000; inset: 0; padding: 20px; display: flex;
+  align-items: center; justify-content: center; background: rgba(15,23,42,.48); overflow-y: auto; }
+.qm-editor { width: min(100%, 680px); max-height: 90vh; overflow-y: auto;
+  border-radius: 12px; border: 1px solid #e2e8f0; padding: 26px;
+  background: #fff; box-shadow: 0 20px 50px rgba(15,23,42,.12); }
+.qm-editor-title { display: flex; justify-content: space-between; align-items: start; gap: 16px; margin-bottom: 22px; }
+.qm-editor-title h3 { margin: 0 0 5px; font-size: 18px; }
+.qm-editor-title p { margin: 0; font-size: 12px; color: #64748b; }
+.qm-editor label { display: block; margin: 0 0 6px; font-size: 12px; font-weight: 600; color: #334155; }
+.qm-editor select, .qm-editor input { width: 100%; min-height: 40px; border: 1px solid #cbd5e1;
+  border-radius: 7px; padding: 8px 11px; background: #fff; color: #111827; font-size: 13px; }
+.qm-line-heading { font-size: 13px; font-weight: 650; margin: 22px 0 10px; }
+.qm-line { display: grid; grid-template-columns: minmax(0, 1fr) 105px auto;
+  align-items: end; gap: 10px; margin-bottom: 12px; }
+.qm-remove-line { min-height: 40px; }
+.qm-add-line { margin-top: 6px; }
+.qm-estimate { text-align: right; font-size: 13px; color: #475569; padding: 20px 0; }
+.qm-estimate strong { color: #111827; margin-left: 8px; }
+.qm-editor-footer { display: flex; justify-content: flex-end; gap: 10px; padding-top: 15px; border-top: 1px solid #e5e7eb; }
+.qm-save { border: 1px solid #172033; background: #172033; color: white; border-radius: 7px;
+  padding: 10px 17px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.qm-save:disabled { opacity: .5; cursor: not-allowed; }
+@media (max-width: 640px) { .qm-editor { padding: 17px; } .qm-line { grid-template-columns: minmax(0, 1fr) 90px; }
+  .qm-remove-line { grid-column: 1/-1; width: fit-content; } }

@@ -7,6 +7,7 @@ import type { AppPage } from "./layout/AppShell";
 
 import QuotesList from "./components/QuotesList";
 import AiQuoteAssistant from "./components/AiQuoteAssistant";
+import LiaErrorBoundary from "./components/LiaErrorBoundary";
 import ServicesManager from "./components/ServicesManager";
 
 type Client = {
@@ -715,7 +716,9 @@ function App() {
 
       {/* AI ASSISTANT */}
       {activePage === "assistant" && (
-        <AiQuoteAssistant token={token} />
+        <LiaErrorBoundary>
+  <AiQuoteAssistant token={token} />
+</LiaErrorBoundary>
       )}
     </AppShell>
   );
